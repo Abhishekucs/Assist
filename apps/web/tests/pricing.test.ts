@@ -29,6 +29,10 @@ test("the base price is read from a Dodo one-time product", () => {
 
 test("Dodo minor-unit prices render in the localized currency", () => {
   assert.equal(
+    formatPriceQuote({ amount: 799, currency: "USD", country: "US" }),
+    "$7.99",
+  );
+  assert.equal(
     formatPriceQuote({ amount: 49_900, currency: "INR", country: "IN" }),
     "₹499",
   );

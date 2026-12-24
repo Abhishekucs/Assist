@@ -45,12 +45,12 @@ export default function LocalizedPrice() {
     return () => controller.abort();
   }, []);
 
-  const displayPrice = quote ? formatPriceQuote(quote) : "Regional price";
+  const displayPrice = quote ? formatPriceQuote(quote) : isLoading ? "Loading…" : "See checkout";
   const accessiblePrice = quote
     ? displayPrice
     : isLoading
-      ? "Loading regional price"
-      : "Regional price shown at checkout";
+      ? "Loading price"
+      : "Price shown at checkout";
 
   return (
     <div
