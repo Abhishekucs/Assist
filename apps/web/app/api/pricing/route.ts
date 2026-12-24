@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
     console.error("Dodo pricing error", error);
 
     return NextResponse.json(
-      { error: "Regional pricing is temporarily unavailable." },
+      { error: "Pricing is temporarily unavailable." },
       {
         status: 502,
         headers: { "Cache-Control": "no-store" },

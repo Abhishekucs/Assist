@@ -15,7 +15,7 @@ Canonical product facts:
 - Revenue: optional sales summaries from Stripe, Polar, or Dodo Payments require user-provided provider keys stored in the Mac Keychain.
 - Reuse: copy or drag a saved item into another app, or delete it from Assist history.
 - Storage: screenshots, annotations, copied text, and optional transcripts stay on the Mac unless the user deliberately sends them elsewhere.
-- Pricing: one-time purchase for one Mac, with the available regional price shown on the website and at checkout. There is no recurring subscription.
+- Pricing: one-time purchase for one Mac at the same base price worldwide. Local taxes and currency conversion can affect the checkout total. There is no recurring subscription.
 
 ## Primary feature pages
 
@@ -26,7 +26,7 @@ Canonical product facts:
 
 ## Product and support
 
-- [Assist home](https://assistapp.dev/): product overview, regional pricing, purchase link, and general FAQ.
+- [Assist home](https://assistapp.dev/): product overview, pricing, purchase link, and general FAQ.
 - [Keyboard sound tester](https://assistapp.dev/keyboard-sound-tester): free browser preview of the optional keyboard-sound feature.
 - [Privacy Policy](https://assistapp.dev/privacy): local app content, permissions, purchases, licenses, analytics, and service-provider disclosures.
 - [Terms of Use](https://assistapp.dev/terms): licenses, purchases, updates, warranties, and other terms for Assist.

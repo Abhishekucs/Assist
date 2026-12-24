@@ -267,7 +267,7 @@ export default function Home() {
         <div className="pricing-card">
           <h3>Assist License</h3>
           <LocalizedPrice />
-          <p className="pricing-license-note">1 Mac · one-time purchase · regional pricing</p>
+          <p className="pricing-license-note">1 Mac · one-time purchase · local taxes may apply</p>
           <ul className="pricing-features" aria-label="Included features">
             <li>Full-screen screenshot capture</li>
             <li>Quick crop, blur, and backdrop editing</li>

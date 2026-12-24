@@ -280,7 +280,7 @@ export const PRODUCT_FAQS: ReadonlyArray<ProductFaq> = [
   {
     question: "Is Assist a subscription?",
     answer:
-      "No. Assist is a one-time purchase for one Mac. The website and checkout show the available regional price. There is no recurring subscription."
+      "No. Assist is a one-time purchase for one Mac. The base price is the same worldwide. Local taxes and currency conversion can affect your total at checkout. There is no recurring subscription."
   }
 ] as const;
 
