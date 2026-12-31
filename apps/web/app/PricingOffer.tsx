@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 
 import {
+  discountPercent,
   formatPriceQuote,
   parsePriceQuote,
+  regularPrice,
   type PriceQuote,
 } from "./lib/pricing";
 
-export default function LocalizedPrice() {
+export default function PricingOffer() {
   const [quote, setQuote] = useState<PriceQuote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -46,19 +48,32 @@ export default function LocalizedPrice() {
   }, []);
 
   const displayPrice = quote ? formatPriceQuote(quote) : isLoading ? "Loading…" : "See checkout";
+  // Null when the quote can't be compared with the USD regular price.
+  const discount = quote ? discountPercent(quote, regularPrice) : null;
+  const displayRegularPrice = formatPriceQuote(regularPrice);
   const accessiblePrice = quote
-    ? displayPrice
+    ? discount === null
+      ? displayPrice
+      : `${displayPrice}, regular price ${displayRegularPrice}`
     : isLoading
       ? "Loading price"
       : "Price shown at checkout";
 
   return (
-    <div
-      className={`pricing-price${quote ? "" : " is-placeholder"}`}
-      aria-label={accessiblePrice}
-      aria-live="polite"
-    >
-      <strong>{displayPrice}</strong>
-    </div>
+    <>
+      <p className="pricing-sale-banner">
+        <span>New Year Sale</span>
+        {discount !== null && <strong>{discount}% off</strong>}
+      </p>
+      <h3>Assist License</h3>
+      <div
+        className={`pricing-price${quote ? "" : " is-placeholder"}`}
+        aria-label={accessiblePrice}
+        aria-live="polite"
+      >
+        <strong>{displayPrice}</strong>
+        {discount !== null && <s>{displayRegularPrice}</s>}
+      </div>
+    </>
   );
 }

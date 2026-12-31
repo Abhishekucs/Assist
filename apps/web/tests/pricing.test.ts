@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  discountPercent,
   formatPriceQuote,
   normalizeCountryCode,
   parseDodoBasePrice,
   parsePriceQuote,
+  regularPrice,
 } from "../app/lib/pricing";
 
 test("the base price is read from a Dodo one-time product", () => {
@@ -60,6 +62,20 @@ test("untrusted pricing responses are validated before display", () => {
   );
   assert.equal(
     parsePriceQuote({ amount: 1_000, currency: "invalid", country: "US" }),
+    null,
+  );
+});
+
+test("the sale discount follows the live quote against the regular price", () => {
+  const usd = (amount: number) => ({ amount, currency: "USD", country: "US" });
+
+  assert.equal(formatPriceQuote(regularPrice), "$15");
+  assert.equal(discountPercent(usd(943), regularPrice), 37);
+  assert.equal(discountPercent(usd(750), regularPrice), 50);
+  assert.equal(discountPercent(usd(1_500), regularPrice), null);
+  assert.equal(discountPercent(usd(1_770), regularPrice), null);
+  assert.equal(
+    discountPercent({ amount: 943, currency: "INR", country: "IN" }, regularPrice),
     null,
   );
 });

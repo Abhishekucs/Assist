@@ -5,7 +5,7 @@ import Link from "next/link";
 import FeatureVideo from "./FeatureVideo";
 import HeroVideo from "./HeroVideo";
 import JsonLd from "./JsonLd";
-import LocalizedPrice from "./LocalizedPrice";
+import PricingOffer from "./PricingOffer";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 import { MODULE_WALKTHROUGH } from "./moduleContent";
@@ -265,8 +265,7 @@ export default function Home() {
         </div>
 
         <div className="pricing-card">
-          <h3>Assist License</h3>
-          <LocalizedPrice />
+          <PricingOffer />
           <p className="pricing-license-note">1 Mac · one-time purchase · local taxes may apply</p>
           <ul className="pricing-features" aria-label="Included features">
             <li>Full-screen screenshot capture</li>

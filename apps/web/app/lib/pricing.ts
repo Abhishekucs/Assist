@@ -6,6 +6,13 @@ export type PriceQuote = {
 
 export const basePriceCountry = "US";
 
+// The non-sale price that the New Year sale is compared against.
+export const regularPrice: PriceQuote = {
+  amount: 1_500,
+  currency: "USD",
+  country: basePriceCountry,
+};
+
 export function normalizeCountryCode(value: string | null) {
   const country = value?.trim().toUpperCase();
 
@@ -82,6 +89,20 @@ export function priceInMajorUnits(quote: PriceQuote) {
     }).resolvedOptions().maximumFractionDigits ?? 2;
 
   return quote.amount / 10 ** fractionDigits;
+}
+
+// Whole-number discount, rounded down so the saving is never overstated.
+// Null when the currencies differ or there is no saving to show.
+export function discountPercent(quote: PriceQuote, regular: PriceQuote) {
+  if (quote.currency !== regular.currency || quote.amount >= regular.amount) {
+    return null;
+  }
+
+  const percent = Math.floor(
+    ((regular.amount - quote.amount) * 100) / regular.amount,
+  );
+
+  return percent > 0 ? percent : null;
 }
 
 export function formatPriceQuote(quote: PriceQuote) {
