@@ -78,24 +78,110 @@ input:disabled {
 }
 
 .sale-banner {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 24px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 16px;
   color: #ffffff;
-  background: #050505;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.sale-banner strong {
+  background:
+    repeating-linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.07) 0 14px,
+      transparent 14px 28px
+    ),
+    linear-gradient(#610023, #98103e);
+  font-size: 14px;
   font-weight: 600;
 }
 
-.sale-banner:focus-visible {
+[data-sale-banner="hidden"] .sale-banner {
+  display: none;
+}
+
+.sale-banner-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 5px;
+  color: rgba(255, 255, 255, 0.62);
+  background: #090003;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sale-banner-timer-label {
+  margin-right: 3px;
+  padding: 0 5px;
+  color: #ffffff;
+  background: #de1f75;
+  border-radius: 4px;
+}
+
+.sale-banner-unit b {
+  color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sale-banner-text {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sale-banner-text strong {
+  color: #cbfe17;
+  font-weight: 600;
+}
+
+.sale-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin-left: auto;
+  padding: 0 12px;
+  color: #050505;
+  background: #ffffff;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.sale-banner-cta:hover {
+  background: #eeeeee;
+}
+
+.sale-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  transition: background-color 160ms ease;
+}
+
+.sale-banner-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sale-banner-close img {
+  filter: brightness(0) invert(1);
+}
+
+.sale-banner-cta:focus-visible,
+.sale-banner-close:focus-visible {
   outline: 2px solid #ffffff;
-  outline-offset: -4px;
+  outline-offset: 2px;
 }
 
 .site-header {
@@ -2233,6 +2319,32 @@ p {
 }
 
 @media (max-width: 640px) {
+  /* Two rows: message and close, then timer and button. */
+  .sale-banner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 8px;
+    padding: 8px 10px 10px;
+  }
+
+  .sale-banner-text {
+    grid-area: 1 / 1 / auto / -1;
+    align-self: center;
+    padding-right: 34px;
+    font-size: 13px;
+    text-wrap: balance;
+  }
+
+  .sale-banner-close {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .sale-banner-timer {
+    justify-self: start;
+    font-size: 12px;
+  }
+
   .site-header {
     height: 60px;
     padding: 8px 10px 0;
@@ -2714,5 +2826,16 @@ p {
   .purchase-download-button {
     width: 100%;
     max-width: 300px;
+  }
+}
+
+/* The timer label and button don't fit side by side on the smallest phones. */
+@media (max-width: 360px) {
+  .sale-banner-timer-label {
+    display: none;
+  }
+
+  .sale-banner-timer {
+    padding-left: 9px;
   }
 }

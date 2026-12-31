@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { saleBannerInitScript } from "./lib/saleOffer";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from "./productContent";
 
 const inter = Inter({
@@ -64,8 +65,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    // The script below may set data-sale-banner on <html> before hydration.
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: saleBannerInitScript }} />
         {children}
         <Analytics />
       </body>
