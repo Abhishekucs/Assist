@@ -1,16 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   discountPercent,
-  formatPriceQuote,
   parsePriceQuote,
   regularPrice,
   type PriceQuote,
 } from "./lib/pricing";
 
-export default function PricingOffer() {
+type PriceQuoteState = {
+  quote: PriceQuote | null;
+  isLoading: boolean;
+  // Null when the quote can't be compared with the USD regular price.
+  discount: number | null;
+};
+
+const PriceQuoteContext = createContext<PriceQuoteState | null>(null);
+
+export function usePriceQuote() {
+  const state = useContext(PriceQuoteContext);
+
+  if (!state) {
+    throw new Error("usePriceQuote must be used inside PriceQuoteProvider.");
+  }
+
+  return state;
+}
+
+export default function PriceQuoteProvider({ children }: { children: ReactNode }) {
   const [quote, setQuote] = useState<PriceQuote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -47,33 +71,11 @@ export default function PricingOffer() {
     return () => controller.abort();
   }, []);
 
-  const displayPrice = quote ? formatPriceQuote(quote) : isLoading ? "Loading…" : "See checkout";
-  // Null when the quote can't be compared with the USD regular price.
   const discount = quote ? discountPercent(quote, regularPrice) : null;
-  const displayRegularPrice = formatPriceQuote(regularPrice);
-  const accessiblePrice = quote
-    ? discount === null
-      ? displayPrice
-      : `${displayPrice}, regular price ${displayRegularPrice}`
-    : isLoading
-      ? "Loading price"
-      : "Price shown at checkout";
 
   return (
-    <>
-      <p className="pricing-sale-banner">
-        <span>New Year Sale</span>
-        {discount !== null && <strong>{discount}% off</strong>}
-      </p>
-      <h3>Assist License</h3>
-      <div
-        className={`pricing-price${quote ? "" : " is-placeholder"}`}
-        aria-label={accessiblePrice}
-        aria-live="polite"
-      >
-        <strong>{displayPrice}</strong>
-        {discount !== null && <s>{displayRegularPrice}</s>}
-      </div>
-    </>
+    <PriceQuoteContext value={{ quote, isLoading, discount }}>
+      {children}
+    </PriceQuoteContext>
   );
 }

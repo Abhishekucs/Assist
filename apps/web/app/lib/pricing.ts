@@ -6,7 +6,7 @@ export type PriceQuote = {
 
 export const basePriceCountry = "US";
 
-// The non-sale price that the New Year sale is compared against.
+// The non-sale price that the New Year offer is compared against.
 export const regularPrice: PriceQuote = {
   amount: 1_500,
   currency: "USD",
