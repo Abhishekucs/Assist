@@ -1,17 +1,25 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 import { formatPriceQuote, regularPrice } from "./lib/pricing";
+import { isSaleActive, subscribeToSaleEnd } from "./lib/saleOffer";
 import { usePriceQuote } from "./PriceQuoteProvider";
 
 export default function LocalizedPrice() {
   const { quote, isLoading, discount } = usePriceQuote();
+  const saleActive = useSyncExternalStore(subscribeToSaleEnd, isSaleActive, () => true);
 
   const displayPrice = quote ? formatPriceQuote(quote) : isLoading ? "Loading…" : "See checkout";
-  const displayRegularPrice = formatPriceQuote(regularPrice);
+  // Formatted for the visitor's country so both prices show the same currency.
+  const displayRegularPrice =
+    quote && discount && saleActive
+      ? formatPriceQuote({ ...regularPrice, country: quote.country })
+      : null;
   const accessiblePrice = quote
-    ? discount === null
-      ? displayPrice
-      : `${displayPrice}, regular price ${displayRegularPrice}`
+    ? displayRegularPrice
+      ? `${displayPrice}, regular price ${displayRegularPrice}`
+      : displayPrice
     : isLoading
       ? "Loading price"
       : "Price shown at checkout";
@@ -23,7 +31,7 @@ export default function LocalizedPrice() {
       aria-live="polite"
     >
       <strong>{displayPrice}</strong>
-      {discount !== null && <s>{displayRegularPrice}</s>}
+      {displayRegularPrice && <s>{displayRegularPrice}</s>}
     </div>
   );
 }

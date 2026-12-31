@@ -3,13 +3,15 @@
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
 
-import { dismissSaleBanner, getCountdown, saleEndsAt } from "./lib/saleOffer";
+import {
+  dismissSaleBanner,
+  getCountdown,
+  isSaleBannerHidden,
+  saleEndsAt,
+  subscribeToSaleClock,
+  subscribeToSaleDismissal,
+} from "./lib/saleOffer";
 import { usePriceQuote } from "./PriceQuoteProvider";
-
-function subscribeToClock(onTick: () => void) {
-  const timer = setInterval(onTick, 1000);
-  return () => clearInterval(timer);
-}
 
 const getSecond = () => Math.floor(Date.now() / 1000);
 // The visitor's clock is unknown while prerendering.
@@ -17,7 +19,23 @@ const getServerSecond = () => null;
 
 export default function SaleBanner() {
   const { discount } = usePriceQuote();
-  const second = useSyncExternalStore(subscribeToClock, getSecond, getServerSecond);
+  const isHidden = useSyncExternalStore(
+    subscribeToSaleDismissal,
+    isSaleBannerHidden,
+    () => false,
+  );
+
+  // Nothing to offer when the live price is no lower than the regular price.
+  if (isHidden || discount === 0) {
+    return null;
+  }
+
+  return <OpenSaleBanner discount={discount} />;
+}
+
+// Owns the clock, so closing the banner unmounts it and stops the ticking.
+function OpenSaleBanner({ discount }: { discount: number | null }) {
+  const second = useSyncExternalStore(subscribeToSaleClock, getSecond, getServerSecond);
   const countdown = second === null ? null : getCountdown(second * 1000, saleEndsAt);
 
   if (second !== null && !countdown) {

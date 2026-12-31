@@ -1,5 +1,8 @@
 export type PriceQuote = {
+  // What the visitor pays, including any tax added at checkout.
   amount: number;
+  // The price before that tax, which is what a sale discount applies to.
+  listAmount: number;
   currency: string;
   country: string;
 };
@@ -9,6 +12,7 @@ export const basePriceCountry = "US";
 // The non-sale price that the New Year offer is compared against.
 export const regularPrice: PriceQuote = {
   amount: 1_500,
+  listAmount: 1_500,
   currency: "USD",
   country: basePriceCountry,
 };
@@ -40,6 +44,8 @@ export function parsePriceQuote(value: unknown): PriceQuote | null {
   if (
     !Number.isSafeInteger(candidate.amount) ||
     (candidate.amount ?? -1) < 0 ||
+    !Number.isSafeInteger(candidate.listAmount) ||
+    (candidate.listAmount ?? -1) < 0 ||
     !/^[A-Z]{3}$/.test(currency) ||
     !country
   ) {
@@ -54,6 +60,7 @@ export function parsePriceQuote(value: unknown): PriceQuote | null {
 
   return {
     amount: candidate.amount as number,
+    listAmount: candidate.listAmount as number,
     currency,
     country,
   };
@@ -76,8 +83,30 @@ export function parseDodoBasePrice(value: unknown): PriceQuote | null {
 
   return parsePriceQuote({
     amount: price.price,
+    listAmount: price.price,
     currency: price.currency,
     country: basePriceCountry,
+  });
+}
+
+type DodoPricingPreview = {
+  total_price: number;
+  total_tax?: number | null;
+  currency: string;
+  billing_country: string;
+  product_cart: { tax_inclusive: boolean }[];
+};
+
+export function parseDodoPreview(preview: DodoPricingPreview): PriceQuote | null {
+  // A tax-inclusive price already contains its tax, so none was added on top.
+  const isTaxInclusive = preview.product_cart.some((item) => item.tax_inclusive);
+  const addedTax = isTaxInclusive ? 0 : (preview.total_tax ?? 0);
+
+  return parsePriceQuote({
+    amount: preview.total_price,
+    listAmount: preview.total_price - addedTax,
+    currency: preview.currency,
+    country: preview.billing_country,
   });
 }
 
@@ -91,18 +120,16 @@ export function priceInMajorUnits(quote: PriceQuote) {
   return quote.amount / 10 ** fractionDigits;
 }
 
-// Whole-number discount, rounded down so the saving is never overstated.
-// Null when the currencies differ or there is no saving to show.
+// Whole-number discount before tax, rounded down so the saving is never
+// overstated. Null when the currencies differ, 0 when there is no saving.
 export function discountPercent(quote: PriceQuote, regular: PriceQuote) {
-  if (quote.currency !== regular.currency || quote.amount >= regular.amount) {
+  if (quote.currency !== regular.currency) {
     return null;
   }
 
-  const percent = Math.floor(
-    ((regular.amount - quote.amount) * 100) / regular.amount,
-  );
+  const saving = regular.listAmount - quote.listAmount;
 
-  return percent > 0 ? percent : null;
+  return Math.max(0, Math.floor((saving * 100) / regular.listAmount));
 }
 
 export function formatPriceQuote(quote: PriceQuote) {

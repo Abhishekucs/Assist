@@ -27,9 +27,63 @@ export function getCountdown(now: number, endsAt: number): Countdown | null {
   };
 }
 
+export const isSaleActive = () => Date.now() < saleEndsAt;
+
+// Ticks every second until the offer ends, then stops itself.
+export function subscribeToSaleClock(onTick: () => void) {
+  if (!isSaleActive()) {
+    return () => {};
+  }
+
+  const timer = setInterval(() => {
+    onTick();
+
+    if (!isSaleActive()) {
+      clearInterval(timer);
+    }
+  }, 1000);
+
+  return () => clearInterval(timer);
+}
+
 // The page is prerendered, so this runs before first paint to keep a closed or
 // ended banner from flashing. CSS hides the banner while the attribute is set.
 export const saleBannerInitScript = `try{if(Date.now()>=${saleEndsAt}||localStorage.getItem("${dismissedKey}")==="${saleEndsAt}")document.documentElement.dataset.saleBanner="hidden"}catch(e){}`;
+
+// The longest delay setTimeout accepts.
+const maxTimerDelay = 2 ** 31 - 1;
+
+// Notifies once when the offer ends, without ticking in between.
+export function subscribeToSaleEnd(onEnd: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const schedule = () => {
+    if (!isSaleActive()) {
+      return;
+    }
+
+    timer = setTimeout(() => {
+      onEnd();
+      schedule();
+    }, Math.min(saleEndsAt - Date.now(), maxTimerDelay));
+  };
+
+  schedule();
+
+  return () => clearTimeout(timer);
+}
+
+const dismissListeners = new Set<() => void>();
+
+export function subscribeToSaleDismissal(onDismiss: () => void) {
+  dismissListeners.add(onDismiss);
+  return () => {
+    dismissListeners.delete(onDismiss);
+  };
+}
+
+export const isSaleBannerHidden = () =>
+  document.documentElement.dataset.saleBanner === "hidden";
 
 export function dismissSaleBanner() {
   document.documentElement.dataset.saleBanner = "hidden";
@@ -39,4 +93,6 @@ export function dismissSaleBanner() {
   } catch {
     // Storage is blocked: the banner stays closed until the next page load.
   }
+
+  dismissListeners.forEach((notify) => notify());
 }

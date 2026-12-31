@@ -18,7 +18,8 @@ import {
 type PriceQuoteState = {
   quote: PriceQuote | null;
   isLoading: boolean;
-  // Null when the quote can't be compared with the USD regular price.
+  // Percent off the regular price: 0 when there is no saving, null while the
+  // quote is missing or in a currency that can't be compared.
   discount: number | null;
 };
 
