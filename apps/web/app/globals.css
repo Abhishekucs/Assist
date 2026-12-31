@@ -77,6 +77,113 @@ input:disabled {
   border: 0;
 }
 
+.sale-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 16px;
+  color: #ffffff;
+  background:
+    repeating-linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.07) 0 14px,
+      transparent 14px 28px
+    ),
+    linear-gradient(#610023, #98103e);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+[data-sale-banner="hidden"] .sale-banner {
+  display: none;
+}
+
+.sale-banner-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 5px;
+  color: rgba(255, 255, 255, 0.62);
+  background: #090003;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sale-banner-timer-label {
+  margin-right: 3px;
+  padding: 0 5px;
+  color: #ffffff;
+  background: #de1f75;
+  border-radius: 4px;
+}
+
+.sale-banner-unit b {
+  color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sale-banner-text {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sale-banner-text strong {
+  color: #cbfe17;
+  font-weight: 600;
+}
+
+.sale-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin-left: auto;
+  padding: 0 12px;
+  color: #050505;
+  background: #ffffff;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.sale-banner-cta:hover {
+  background: #eeeeee;
+}
+
+.sale-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  transition: background-color 160ms ease;
+}
+
+.sale-banner-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sale-banner-close img {
+  filter: brightness(0) invert(1);
+}
+
+.sale-banner-cta:focus-visible,
+.sale-banner-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -88,6 +195,13 @@ input:disabled {
   padding: 10px 0 0;
   color: #050505;
   pointer-events: none;
+}
+
+/* Sits below the banner, then sticks to the top once the banner scrolls away.
+   The negative margin cancels its height so the hero still starts behind it. */
+.sale-banner + .site-header {
+  position: sticky;
+  margin-bottom: -64px;
 }
 
 .header-pill {
@@ -290,9 +404,9 @@ input:disabled {
 }
 
 .mobile-menu-panel {
-  position: fixed;
-  top: 62px;
-  right: 16px;
+  position: absolute;
+  top: calc(100% + 14px);
+  right: -15px;
   z-index: 60;
   display: grid;
   width: min(220px, calc(100vw - 32px));
@@ -1250,6 +1364,13 @@ p {
   letter-spacing: -0.055em;
 }
 
+.pricing-price s {
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
 .pricing-price.is-placeholder strong {
   font-size: 34px;
   letter-spacing: -0.035em;
@@ -2198,9 +2319,39 @@ p {
 }
 
 @media (max-width: 640px) {
+  /* Two rows: message and close, then timer and button. */
+  .sale-banner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 8px;
+    padding: 8px 10px 10px;
+  }
+
+  .sale-banner-text {
+    grid-area: 1 / 1 / auto / -1;
+    align-self: center;
+    padding-right: 34px;
+    font-size: 13px;
+    text-wrap: balance;
+  }
+
+  .sale-banner-close {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .sale-banner-timer {
+    justify-self: start;
+    font-size: 12px;
+  }
+
   .site-header {
     height: 60px;
     padding: 8px 10px 0;
+  }
+
+  .sale-banner + .site-header {
+    margin-bottom: -60px;
   }
 
   .header-pill {
@@ -2228,15 +2379,17 @@ p {
     display: none;
   }
 
+  /* Let the panel span the full header pill. */
   .mobile-menu {
+    position: static;
     display: block;
   }
 
   .mobile-menu-panel {
-    position: fixed;
-    top: 60px;
-    right: 10px;
-    left: 10px;
+    position: absolute;
+    top: calc(100% + 9px);
+    right: -1px;
+    left: -1px;
     z-index: 90;
     width: auto;
     max-height: min(380px, calc(100vh - 76px));
@@ -2673,5 +2826,16 @@ p {
   .purchase-download-button {
     width: 100%;
     max-width: 300px;
+  }
+}
+
+/* The timer label and button don't fit side by side on the smallest phones. */
+@media (max-width: 360px) {
+  .sale-banner-timer-label {
+    display: none;
+  }
+
+  .sale-banner-timer {
+    padding-left: 9px;
   }
 }

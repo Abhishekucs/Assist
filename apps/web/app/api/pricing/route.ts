@@ -6,7 +6,7 @@ import { getDodoClient, getDodoProductId } from "../../lib/dodo";
 import {
   normalizeCountryCode,
   parseDodoBasePrice,
-  parsePriceQuote,
+  parseDodoPreview,
 } from "../../lib/pricing";
 
 export const runtime = "nodejs";
@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 const browserCacheHeader = "private, no-store";
 const priceCacheSeconds = 300;
+// Bump the version in the cache keys below whenever PriceQuote changes shape.
 
 const getBasePrice = unstable_cache(
   async (productId: string) => {
@@ -26,7 +27,7 @@ const getBasePrice = unstable_cache(
 
     return quote;
   },
-  ["assist-base-price"],
+  ["assist-base-price-v2"],
   { revalidate: priceCacheSeconds },
 );
 
@@ -38,11 +39,7 @@ const getLocalizedPrice = unstable_cache(
         country: country as CheckoutSessionBillingAddress["country"],
       },
     });
-    const quote = parsePriceQuote({
-      amount: preview.total_price,
-      currency: preview.currency,
-      country: preview.billing_country,
-    });
+    const quote = parseDodoPreview(preview);
 
     if (!quote) {
       throw new Error("Dodo returned an invalid pricing preview.");
@@ -50,7 +47,7 @@ const getLocalizedPrice = unstable_cache(
 
     return quote;
   },
-  ["assist-ppp-price"],
+  ["assist-ppp-price-v2"],
   { revalidate: priceCacheSeconds },
 );
 
